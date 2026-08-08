@@ -1,0 +1,69 @@
+require('dotenv').config();
+const path = require('path');
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+
+const serviceRoutes = require('./routes/serviceRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
+const authRoutes = require('./routes/authRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
+const locationRoutes = require('./routes/locationRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
+const ensureDefaults = require('./seedDefaults');
+const { startBookingReminderWorker } = require('./services/bookingReminderService');
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+const PUBLIC_URL = process.env.PUBLIC_API_URL || process.env.WEBSITE_URL || 'https://salon.elivateict.com';
+const allowedOrigins = (process.env.CORS_ORIGINS || process.env.WEBSITE_URL || 'https://salon.elivateict.com')
+  .split(',')
+  .map(origin => origin.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
+// ── Middleware ─────────────────────────────────────────────────────────────
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    const normalizedOrigin = origin.replace(/\/$/, '');
+    if (allowedOrigins.includes(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+}));
+app.use(express.json());
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// ── Routes ─────────────────────────────────────────────────────────────────
+app.use('/api/auth', authRoutes);
+app.use('/api/services', serviceRoutes);
+app.use('/api/bookings', bookingRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/locations', locationRoutes);
+app.use('/api/upload', uploadRoutes);
+
+app.get('/', (req, res) => {
+  res.json({ message: '🌸 Nuur Beauty Salon API is running' });
+});
+
+// ── Database + Server Start ────────────────────────────────────────────────
+const startServer = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log('✅ MongoDB Connected');
+    await ensureDefaults();
+    startBookingReminderWorker();
+    app.listen(PORT, () => console.log(`🚀 Server running on ${PUBLIC_URL}`));
+  } catch (err) {
+    console.error('❌ MongoDB connection failed:', err.message);
+    console.log('⚠️  Starting server without DB (API routes may not work)');
+    app.listen(PORT, () => console.log(`🚀 Server running on ${PUBLIC_URL}`));
+  }
+};
+
+startServer();
