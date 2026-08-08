@@ -14,7 +14,7 @@ const ensureDefaults = require('./seedDefaults');
 const { startBookingReminderWorker } = require('./services/bookingReminderService');
 
 const app = express();
-const PORT = process.env.PORT || 5110;
+const PORT = process.env.PORT || 5111;
 const PUBLIC_URL = process.env.PUBLIC_API_URL || process.env.WEBSITE_URL || 'https://salon.elivateict.com';
 const isDevScript = process.env.npm_lifecycle_event === 'dev';
 const allowedOrigins = (process.env.CORS_ORIGINS || process.env.WEBSITE_URL || 'https://salon.elivateict.com')
