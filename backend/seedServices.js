@@ -1,7 +1,8 @@
 // One-off script: populates the ServiceProduct collection with the salon's
 // starter catalogue (7 beauty services, 4 bridal rentals, 3 graduation gowns).
 // Run manually with: node seedServices.js
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const mongoose = require('mongoose');
 const ServiceProduct = require('./models/ServiceProduct');
 

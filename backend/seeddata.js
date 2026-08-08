@@ -1,6 +1,7 @@
 // Full database seeder for the Beauty Salon system.
 // Run with: npm run seed
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const mongoose = require('mongoose');
 
 const User = require('./models/User');

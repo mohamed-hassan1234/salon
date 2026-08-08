@@ -1,6 +1,7 @@
 // One-off script: creates the default admin account.
 // Run manually with: node seedAdmin.js
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const mongoose = require('mongoose');
 const User = require('./models/User');
 
