@@ -14,7 +14,7 @@ const ensureDefaults = require('./seedDefaults');
 const { startBookingReminderWorker } = require('./services/bookingReminderService');
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5110;
 const PUBLIC_URL = process.env.PUBLIC_API_URL || process.env.WEBSITE_URL || 'https://salon.elivateict.com';
 const allowedOrigins = (process.env.CORS_ORIGINS || process.env.WEBSITE_URL || 'https://salon.elivateict.com')
   .split(',')
@@ -54,6 +54,10 @@ app.get('/', (req, res) => {
 // ── Database + Server Start ────────────────────────────────────────────────
 const startServer = async () => {
   try {
+    if (!process.env.MONGO_URI) {
+      throw new Error('MONGO_URI is missing. Set it in backend/.env before starting the server.');
+    }
+
     await mongoose.connect(process.env.MONGO_URI);
     console.log('✅ MongoDB Connected');
     await ensureDefaults();
@@ -61,8 +65,7 @@ const startServer = async () => {
     app.listen(PORT, () => console.log(`🚀 Server running on ${PUBLIC_URL}`));
   } catch (err) {
     console.error('❌ MongoDB connection failed:', err.message);
-    console.log('⚠️  Starting server without DB (API routes may not work)');
-    app.listen(PORT, () => console.log(`🚀 Server running on ${PUBLIC_URL}`));
+    process.exit(1);
   }
 };
 
