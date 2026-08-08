@@ -62,7 +62,16 @@ const startServer = async () => {
     console.log('✅ MongoDB Connected');
     await ensureDefaults();
     startBookingReminderWorker();
-    app.listen(PORT, () => console.log(`🚀 Server running on ${PUBLIC_URL}`));
+    const server = app.listen(PORT, () => console.log(`🚀 Server running on ${PUBLIC_URL} port ${PORT}`));
+    server.on('error', (error) => {
+      if (error.code === 'EADDRINUSE') {
+        console.error(`❌ Port ${PORT} is already in use. Stop the existing PM2/node process or set a different PORT.`);
+        process.exit(1);
+      }
+
+      console.error('❌ Server failed:', error.message);
+      process.exit(1);
+    });
   } catch (err) {
     console.error('❌ MongoDB connection failed:', err.message);
     process.exit(1);
